@@ -11,7 +11,7 @@ import (
 	"time"
 )
 
-const version = "1.3.0"
+const version = "1.4.0"
 
 // A new version is published as a GitHub release tagged vX.Y.Z with FVDM.exe attached.
 // It is installed only after the user presses the update button.

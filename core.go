@@ -50,6 +50,7 @@ type Settings struct {
 	DefMode     string `json:"defMode"`
 	DefHeight   int    `json:"defHeight"`
 	DefAudio    int    `json:"defAudio"`
+	Lang        string `json:"lang"` // "ar" (default) or "en"
 }
 
 type App struct {
@@ -79,6 +80,7 @@ type apiReq struct {
 	DefMode   string `json:"defMode"`
 	DefHeight int    `json:"defHeight"`
 	DefAudio  int    `json:"defAudio"`
+	Lang      string `json:"lang"`
 }
 
 func dataDir() string {
@@ -160,6 +162,16 @@ func (a *App) routes(api func(string, func(apiReq) (any, error))) {
 		a.settings.DefMode = r.DefMode
 		a.settings.DefHeight = max(r.DefHeight, 0)
 		a.settings.DefAudio = min(max(r.DefAudio, 0), 3)
+		a.save()
+		return true, nil
+	})
+	api("lang", func(r apiReq) (any, error) {
+		if r.Lang != "en" {
+			r.Lang = "ar"
+		}
+		a.mu.Lock()
+		defer a.mu.Unlock()
+		a.settings.Lang = r.Lang
 		a.save()
 		return true, nil
 	})

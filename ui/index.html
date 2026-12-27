@@ -17,7 +17,7 @@ body{font-family:"Segoe UI",Tahoma,sans-serif;background:var(--bg);color:var(--t
 @keyframes flow{to{background-position:200% 0}}
 @keyframes pop{0%{transform:scale(0)}70%{transform:scale(1.25)}}
 main{max-width:960px;margin:auto;padding:22px 24px 40px}
-header{display:flex;align-items:center;gap:12px;margin-bottom:22px;animation:rise .5s both}
+header{flex-wrap:wrap;display:flex;align-items:center;gap:12px;margin-bottom:22px;animation:rise .5s both}
 .logo{width:46px;height:46px;border-radius:14px;background:linear-gradient(135deg,var(--a),var(--b));display:grid;place-items:center;box-shadow:0 8px 28px rgba(124,92,255,.45)}
 .logo svg{animation:bob 2s ease-in-out infinite}
 @keyframes bob{50%{transform:translateY(3px)}}
@@ -89,6 +89,7 @@ h3{font-size:15px;margin:22px 0 10px}
   <div class="logo"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M5 21h14"/></svg></div>
   <div><h1>FVDM</h1><small>حمّل أي فيديو أو صوت · <span id="ver" dir="ltr"></span></small></div>
   <div class="sp"></div>
+  <button id="langBtn">English</button>
   <button id="settingsBtn">⚙ الإعدادات</button>
   <button id="update">تحديث المحرك</button>
   <button id="openDir">فتح فولدر التحميل</button>
@@ -146,14 +147,121 @@ h3{font-size:15px;margin:22px 0 10px}
 <script>
 const token=new URLSearchParams(location.search).get('t');
 const $=id=>document.getElementById(id);
+let lang='ar';
+const EN={
+'حمّل أي فيديو أو صوت ·':'Download any video or audio ·',
+'⚙ الإعدادات':'⚙ Settings',
+'تحديث المحرك':'Update engine',
+'فتح فولدر التحميل':'Open downloads folder',
+'حدّث دلوقتي':'Update now',
+'أول تشغيل: محتاجين ننزّل أدوات التحميل':'First run: download tools are needed',
+'مرة واحدة بس (حوالي 280 ميجا) وبتتحفظ على جهازك.':'One time only (about 280 MB), saved on your computer.',
+'نزّل الأدوات':'Get the tools',
+'رابط الفيديو':'Video link',
+'لصق':'Paste',
+'هات الفيديو':'Get video',
+'فيديو':'Video',
+'صوت':'Audio',
+'ابدأ التحميل':'Start download',
+'غيّر مكان الحفظ':'Change save folder',
+'التحميلات':'Downloads',
+'لسه مفيش تحميلات. حط رابط فوق وابدأ.':'No downloads yet. Paste a link above to start.',
+'الإعدادات':'Settings',
+'مكان التحميل':'Download folder',
+'تغيير المكان':'Change folder',
+'النوع التلقائي':'Default type',
+'جودة الفيديو التلقائية':'Default video quality',
+'أعلى جودة متاحة':'Best available',
+'جودة الصوت التلقائية':'Default audio quality',
+'لو الجودة دي مش موجودة في الفيديو، بيتختار أقرب جودة أقل منها.':'If the video lacks this quality, the closest lower one is used.',
+'حفظ':'Save',
+'إلغاء':'Cancel',
+'خطأ':'Error',
+'اتحفظت الإعدادات':'Settings saved',
+'أعلى جودة':'Highest quality',
+'متوسطة':'Medium',
+'حجم صغير':'Small size',
+'الصوت الأصلي':'Original audio',
+'عادية':'Standard',
+'أفضل جودة متاحة':'Best available',
+'حط الرابط الأول':'Paste a link first',
+'دوس Ctrl+V':'Press Ctrl+V',
+'اتضاف للتحميل':'Added to downloads',
+'بنشوف لو فيه تحديث...':'Checking for an update...',
+'في الانتظار':'Waiting',
+'متوقف مؤقتاً':'Paused',
+'خلص التحميل ✓':'Download complete ✓',
+'أفضل جودة':'best quality',
+'فتح المكان':'Show file',
+'▶ استكمال':'▶ Resume',
+'↻ حاول تاني':'↻ Retry',
+'❚❚ إيقاف':'❚❚ Pause',
+'شيل من القائمة':'Remove from list',
+'✕ إلغاء':'✕ Cancel',
+'أداة دمج وتحويل الصوت والفيديو':'audio/video merge and convert tool',
+'محرك التحميل':'download engine',
+'مشغّل يوتيوب':'YouTube runtime',
+'أدوات التحميل لسه ما اتنزلتش':'The download tools are not installed yet',
+'الاتصال أخد وقت طويل، جرّب تاني':'The connection timed out, try again',
+'التحديث فشل، اتأكد من النت':'Update failed, check your internet',
+'التحميل ده موجود بالفعل في القائمة':'This download is already in the list',
+'التنزيل التلقائي لويندوز بس':'Automatic setup is Windows only',
+'الرابط لازم يبدأ بـ http أو https':'The link must start with http or https',
+'الرابط مش موجود (404)':'Link not found (404)',
+'الفيديو خاص':'This video is private',
+'الفيديو ده محمي (DRM) ومش ممكن يتحمّل':'This video is DRM protected and cannot be downloaded',
+'الفيديو مش متاح':'Video unavailable',
+'المحرك بيتحدّث دلوقتي':'The engine is updating now',
+'الملف اللي على GitHub مش برنامج سليم':'The file on GitHub is not a valid program',
+'الموقع أو الرابط ده مش مدعوم':'This site or link is not supported',
+'الموقع رفض التحميل (403). جرّب تدوس «تحديث المحرك»':'The site refused the download (403). Try "Update engine"',
+'الموقع طالب تسجيل دخول للفيديو ده':'The site requires sign-in for this video',
+'النت وقف أثناء التنزيل، جرّب تاني':'The connection dropped while downloading, try again',
+'بنجهّز...':'Preparing...',
+'بنحمّل الصوت':'Downloading audio',
+'بنحمّل الفيديو':'Downloading video',
+'بنحمّل مسار الصوت':'Downloading audio track',
+'بنحوّل الصوت':'Converting audio',
+'بندمج الصوت مع الفيديو':'Merging audio and video',
+'تم تحديث محرك التحميل':'Download engine updated',
+'حصلت مشكلة، جرّب تاني':'Something went wrong, try again',
+'ده رابط قائمة تشغيل، حط رابط فيديو واحد':'This is a playlist link, use a single video link',
+'رابط غير صحيح':'Invalid link',
+'ما قدرتش أقرأ بيانات الفيديو':'Could not read the video details',
+'محرك التحميل محدّث بالفعل':'The download engine is already up to date',
+'مشكلة في الاتصال بالنت':'Internet connection problem',
+'مفيش مساحة كفاية على الهارد':'Not enough disk space',
+'ملف ناقص في الأرشيف':'A file is missing from the archive',
+'نزّل أدوات التحميل الأول':'Get the download tools first',
+'وقّف التحميلات الأول وبعدين حدّث':'Stop the downloads first, then update'};
+const PRE={'حصلت مشكلة: ':'Something went wrong: ','التنزيل فشل: ':'Setup failed: ','التحديث فشل: ':'Update failed: '};
+function tr(s){
+  if(lang!=='en'||!s) return s;
+  if(EN[s]) return EN[s];
+  for(const p in PRE) if(s.startsWith(p)) return PRE[p]+tr(s.slice(p.length));
+  return s;
+}
+// Texts written in the HTML, remembered in Arabic so they can be switched back.
+const fixed=[];
+{const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+ for(let n;n=w.nextNode();){const s=n.nodeValue.trim();if(EN[s]&&n.parentNode.nodeName!=='SCRIPT') fixed.push([n,n.nodeValue,s])}}
+function applyLang(l){
+  lang=l;
+  document.documentElement.lang=l;document.documentElement.dir=l==='en'?'ltr':'rtl';
+  for(const [n,raw,s] of fixed) n.nodeValue=raw.replace(s,tr(s));
+  $('url').setAttribute('aria-label',tr('رابط الفيديو'));
+  $('langBtn').textContent=l==='en'?'عربي':'English';
+  if(!$('go').disabled) $('go').textContent=tr('هات الفيديو');
+  if(video) chips();
+}
 async function api(name,body={}){
   const r=await fetch('/api/'+name,{method:'POST',headers:{'X-FVDM':token,'Content-Type':'application/json'},body:JSON.stringify(body)});
   const j=await r.json();
-  if(!r.ok) throw new Error(j.error||'خطأ');
+  if(!r.ok) throw new Error(j.error||tr('خطأ'));
   return j;
 }
 let tt;
-function toast(msg,bad){const t=$('toast');t.textContent=msg;t.className='show'+(bad?' bad':'');clearTimeout(tt);tt=setTimeout(()=>t.className='',3500)}
+function toast(msg,bad){const t=$('toast');t.textContent=tr(msg);t.className='show'+(bad?' bad':'');clearTimeout(tt);tt=setTimeout(()=>t.className='',3500)}
 const act=async(n,b)=>{try{const r=await api(n,b);await refresh();return r}catch(e){toast(e.message,true)}};
 const size=b=>!b?'':b>=1e9?(b/1073741824).toFixed(2)+' GB':(b/1048576).toFixed(1)+' MB';
 const time=s=>{s=Math.round(s);const h=s/3600|0,m=s%3600/60|0,x=String(s%60).padStart(2,'0');return h?`${h}:${String(m).padStart(2,'0')}:${x}`:`${m}:${x}`};
@@ -168,6 +276,7 @@ function defSel(m){
 }
 const openSettings=()=>{$('sMode').value=prefs.defMode||'video';$('sHeight').value=prefs.defHeight;$('sAudio').value=prefs.defAudio;$('modal').classList.remove('hidden')};
 const closeSettings=()=>$('modal').classList.add('hidden');
+$('langBtn').onclick=()=>act('lang',{lang:lang==='en'?'ar':'en'});
 $('settingsBtn').onclick=openSettings;$('sClose').onclick=closeSettings;
 $('modal').onclick=e=>{if(e.target===$('modal'))closeSettings()};
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSettings()});
@@ -177,9 +286,9 @@ const audioOpts=[{f:'mp3',br:320,n:'MP3 320',d:'أعلى جودة'},{f:'mp3',br:
 function chips(){
   const box=$('chips');box.innerHTML='';
   let opts=mode==='video'
-    ?video.qualities.map(q=>({n:q.height+'p',d:[q.height>=2160?'4K':q.height>=1440?'2K':q.height>=1080?'Full HD':q.height>=720?'HD':'عادية',q.size?'~'+size(q.size):''].filter(Boolean).join(' · ')}))
-    :audioOpts;
-  if(!opts.length) opts=[{n:'Best',d:'أفضل جودة متاحة'}];
+    ?video.qualities.map(q=>({n:q.height+'p',d:[q.height>=2160?'4K':q.height>=1440?'2K':q.height>=1080?'Full HD':q.height>=720?'HD':tr('عادية'),q.size?'~'+size(q.size):''].filter(Boolean).join(' · ')}))
+    :audioOpts.map(o=>({n:o.n,d:tr(o.d)}));
+  if(!opts.length) opts=[{n:'Best',d:tr('أفضل جودة متاحة')}];
   sel=Math.min(sel,opts.length-1);
   opts.forEach((o,i)=>{
     const b=document.createElement('button');b.className='chip'+(i===sel?' on':'');b.style.animationDelay=i*35+'ms';
@@ -200,7 +309,7 @@ async function analyze(){
     $('rMeta').textContent=[video.uploader,video.duration?time(video.duration):''].filter(Boolean).join(' · ');
     bg($('rThumb'),video.thumb);setMode(prefs.defMode||'video');$('result').classList.remove('hidden');
   }catch(e){toast(e.message,true)}
-  b.disabled=false;b.textContent='هات الفيديو';
+  b.disabled=false;b.textContent=tr('هات الفيديو');
 }
 $('go').onclick=analyze;
 $('url').onkeydown=e=>{if(e.key==='Enter'&&!$('go').disabled) analyze()};
@@ -229,13 +338,13 @@ function update(el,t){
   el.className='card task '+t.status;
   const q=s=>el.querySelector(s);
   q('.title').textContent=t.title||t.url;q('.title').title=t.title||t.url;
-  q('.tag').textContent=t.mode==='audio'?(t.aformat==='m4a'?'صوت · M4A':`صوت · MP3 ${t.abr}k`):`فيديو · ${t.height?t.height+'p':'أفضل جودة'}`;
+  q('.tag').textContent=t.mode==='audio'?`${tr('صوت')} · ${t.aformat==='m4a'?'M4A':`MP3 ${t.abr}k`}`:`${tr('فيديو')} · ${t.height?t.height+'p':tr('أفضل جودة')}`;
   q('.fill').style.width=t.percent+'%';
   const [left,right]=el.querySelectorAll('.status span');
-  left.textContent=t.status==='error'?t.error:t.status==='downloading'||t.status==='processing'?t.stage:labels[t.status];
+  left.textContent=tr(t.status==='error'?t.error:t.status==='downloading'||t.status==='processing'?t.stage:labels[t.status]);
   right.textContent=t.status==='downloading'&&t.total?[t.percent.toFixed(1)+'%',`${size(t.done)||'0 MB'} / ${size(t.total)}`,t.speed?size(t.speed)+'/s':'',t.eta?time(t.eta):''].filter(Boolean).join('  •  '):t.status==='paused'&&t.percent?t.percent.toFixed(1)+'%':t.status==='done'?size(t.total):'';
   const [a,b]=el.querySelectorAll('.acts button');
-  const set=(btn,txt,fn)=>{btn.textContent=txt;btn.onclick=fn;btn.classList.toggle('hidden',!txt)};
+  const set=(btn,txt,fn)=>{btn.textContent=tr(txt);btn.onclick=fn;btn.classList.toggle('hidden',!txt)};
   const id=t.id;
   if(t.status==='done') set(a,'فتح المكان',()=>act('folder',{id}));
   else if(t.status==='paused') set(a,'▶ استكمال',()=>act('resume',{id}));
@@ -246,6 +355,7 @@ function update(el,t){
   if(t.status==='done'&&!th.firstChild) th.innerHTML='<div class="check">✓</div>';
 }
 function render(s){
+  const want=s.settings.lang==='en'?'en':'ar';if(want!==lang) applyLang(want);
   $('dir').textContent=s.dir;
   $('sDir').textContent=s.dir;
   prefs=s.settings;
@@ -255,12 +365,12 @@ function render(s){
   $('updTrack').classList.toggle('hidden',!u.running);
   $('updFill').style.width=u.percent+'%';
   $('updBtn').disabled=u.running;
-  $('updMsg').textContent=u.error||(u.running?`بننزّل التحديث... ${u.percent.toFixed(0)}%`:`فيه إصدار جديد ${u.version}. البرنامج هيتقفل ويفتح تاني، والتحميلات الشغالة هتقف مؤقتاً.`);
+  $('updMsg').textContent=tr(u.error)||(u.running?(lang==='en'?'Downloading update...':'بننزّل التحديث...')+` ${u.percent.toFixed(0)}%`:lang==='en'?`Version ${u.version} is available. The app will close and reopen, and active downloads will pause.`:`فيه إصدار جديد ${u.version}. البرنامج هيتقفل ويفتح تاني، والتحميلات الشغالة هتقف مؤقتاً.`);
   $('setup').classList.toggle('hidden',s.ready&&!s.setup.running);
   $('setupTrack').classList.toggle('hidden',!s.setup.running);
   $('setupFill').style.width=s.setup.percent+'%';
   $('setupBtn').disabled=s.setup.running;
-  $('setupMsg').textContent=s.setup.error||(s.setup.running?`بننزّل ${s.setup.step}... ${s.setup.percent.toFixed(0)}%`:'مرة واحدة بس (حوالي 280 ميجا) وبتتحفظ على جهازك.');
+  $('setupMsg').textContent=tr(s.setup.error)||(s.setup.running?`${lang==='en'?'Downloading':'بننزّل'} ${tr(s.setup.step)}... ${s.setup.percent.toFixed(0)}%`:tr('مرة واحدة بس (حوالي 280 ميجا) وبتتحفظ على جهازك.'));
   const ids=new Set(s.tasks.map(t=>t.id));
   for(const [id,el] of cards) if(!ids.has(id)){el.remove();cards.delete(id)}
   const list=$('list');
