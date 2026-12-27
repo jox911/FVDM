@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FVDM</title>
+<style>
+:root{--bg:#0b0b16;--card:rgba(255,255,255,.055);--line:rgba(255,255,255,.1);--text:#f1f1fa;--mute:#9c9cb8;--a:#7c5cff;--b:#00d4ff;--ok:#2ee59d;--bad:#ff5c7a;--warn:#ffc24b}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Segoe UI",Tahoma,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;user-select:none}
+.blob{position:fixed;width:520px;height:520px;border-radius:50%;filter:blur(110px);opacity:.28;z-index:-1;animation:float 16s ease-in-out infinite alternate}
+.blob.one{background:var(--a);top:-180px;right:-100px}
+.blob.two{background:var(--b);bottom:-220px;left:-140px;animation-delay:-8s;opacity:.18}
+@keyframes float{to{transform:translate(-90px,80px) scale(1.2)}}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes flow{to{background-position:200% 0}}
+@keyframes pop{0%{transform:scale(0)}70%{transform:scale(1.25)}}
+main{max-width:960px;margin:auto;padding:22px 24px 40px}
+header{display:flex;align-items:center;gap:12px;margin-bottom:22px;animation:rise .5s both}
+.logo{width:46px;height:46px;border-radius:14px;background:linear-gradient(135deg,var(--a),var(--b));display:grid;place-items:center;box-shadow:0 8px 28px rgba(124,92,255,.45)}
+.logo svg{animation:bob 2s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(3px)}}
+h1{font-size:24px;letter-spacing:2px;direction:ltr}
+header small{display:block;color:var(--mute);font-size:12px}
+.sp{flex:1}
+button{font:inherit;color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:11px;padding:8px 14px;cursor:pointer;transition:transform .15s,background .2s,border-color .2s,box-shadow .2s}
+button:hover{background:rgba(255,255,255,.11);transform:translateY(-1px)}
+button:active{transform:scale(.96)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--b);outline-offset:2px}
+button.main{background:linear-gradient(120deg,var(--a),var(--b),var(--a));background-size:200% 100%;animation:flow 4s linear infinite;border:0;font-weight:700;padding:12px 24px;box-shadow:0 8px 24px rgba(124,92,255,.35)}
+button:disabled{opacity:.55;cursor:default;transform:none}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;backdrop-filter:blur(14px);animation:rise .45s both;margin-bottom:16px}
+.bar-in{display:flex;gap:10px}
+input{flex:1;min-width:0;font:inherit;direction:ltr;text-align:left;background:rgba(0,0,0,.3);border:1px solid var(--line);border-radius:12px;padding:12px 14px;color:var(--text);transition:border-color .2s,box-shadow .2s;user-select:text}
+input:focus{border-color:var(--a);box-shadow:0 0 0 4px rgba(124,92,255,.18)}
+.spinner{width:18px;height:18px;border:3px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;display:inline-block;animation:spin .7s linear infinite;vertical-align:middle}
+.info{display:flex;gap:16px;margin-bottom:16px}
+.thumb{width:200px;height:113px;border-radius:12px;background:#1b1b30 center/cover;flex:none;position:relative}
+.info h2{font-size:17px;line-height:1.5;margin-bottom:6px;overflow-wrap:anywhere}
+.mute{color:var(--mute);font-size:13px}
+.tabs{display:inline-flex;background:rgba(0,0,0,.3);border-radius:13px;padding:4px;margin-bottom:14px;gap:4px}
+.tabs button{border:0;background:none;padding:8px 26px}
+.tabs button.on{background:linear-gradient(120deg,var(--a),#5b7cff)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.chip{min-width:92px;animation:rise .35s both}
+.chip b{display:block;direction:ltr}
+.chip span{font-size:11px;color:var(--mute)}
+.chip.on{border-color:var(--b);background:rgba(0,212,255,.14);box-shadow:0 0 18px rgba(0,212,255,.22)}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.path{direction:ltr;color:var(--mute);font-size:12px;max-width:420px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.task{display:flex;gap:14px;padding:14px}
+.task .thumb{width:128px;height:72px}
+.task .body{flex:1;min-width:0}
+.title{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:4px}
+.tag{font-size:11px;border:1px solid var(--line);border-radius:99px;padding:1px 9px;color:var(--mute)}
+.track{height:8px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden;margin:8px 0}
+.fill{height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--a),var(--b),var(--a));background-size:200% 100%;transition:width .5s}
+.downloading .fill,.processing .fill{animation:flow 1.4s linear infinite}
+.processing .fill{width:100%!important;opacity:.7}
+.paused .fill{background:var(--warn)}
+.error .fill{background:var(--bad)}
+.done .fill{background:var(--ok)}
+.status{font-size:12.5px;color:var(--mute);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.error .status{color:var(--bad)}
+.acts{display:flex;flex-direction:column;gap:6px;justify-content:center}
+.acts button{padding:5px 12px;font-size:13px;min-width:84px}
+.check{position:absolute;inset:0;margin:auto;width:36px;height:36px;border-radius:50%;background:var(--ok);color:#06251a;display:grid;place-items:center;font-weight:900;animation:pop .5s both}
+.empty{text-align:center;color:var(--mute);padding:36px}
+.modal{position:fixed;inset:0;background:rgba(5,5,12,.7);backdrop-filter:blur(6px);display:grid;place-items:center;padding:20px;z-index:8}
+.modal .card{width:min(520px,100%);background:#15152a;margin:0}
+.field{margin:16px 0}
+.field label{display:block;font-size:13px;color:var(--mute);margin-bottom:6px}
+select{font:inherit;width:100%;color:var(--text);background:#0d0d1c;border:1px solid var(--line);border-radius:11px;padding:10px 12px}
+.field .path{max-width:100%;margin-bottom:8px}
+.hidden{display:none!important}
+#toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,90px);opacity:0;background:#1d1d34;border:1px solid var(--line);border-radius:12px;padding:11px 20px;transition:.35s;max-width:90vw;z-index:9}
+#toast.show{transform:translate(-50%,0);opacity:1}
+#toast.bad{border-color:var(--bad)}
+h3{font-size:15px;margin:22px 0 10px}
+@media(max-width:640px){.info,.task{flex-direction:column}.thumb,.task .thumb{width:100%}.acts{flex-direction:row}.bar-in{flex-wrap:wrap}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="blob one"></div><div class="blob two"></div>
+<main>
+<header>
+  <div class="logo"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M5 21h14"/></svg></div>
+  <div><h1>FVDM</h1><small>حمّل أي فيديو أو صوت · <span id="ver" dir="ltr"></span></small></div>
+  <div class="sp"></div>
+  <button id="settingsBtn">⚙ الإعدادات</button>
+  <button id="update">تحديث المحرك</button>
+  <button id="openDir">فتح فولدر التحميل</button>
+</header>
+
+<section class="card hidden" id="upd">
+  <div class="row"><b id="updMsg"></b><div class="sp"></div><button class="main" id="updBtn">حدّث دلوقتي</button></div>
+  <div class="track hidden" id="updTrack"><div class="fill" id="updFill"></div></div>
+</section>
+
+<section class="card hidden" id="setup">
+  <h2 style="font-size:17px">أول تشغيل: محتاجين ننزّل أدوات التحميل</h2>
+  <p class="mute" id="setupMsg" style="margin:8px 0">مرة واحدة بس (حوالي 280 ميجا) وبتتحفظ على جهازك.</p>
+  <div class="track hidden" id="setupTrack"><div class="fill" id="setupFill"></div></div>
+  <button class="main" id="setupBtn">نزّل الأدوات</button>
+</section>
+
+<section class="card">
+  <div class="bar-in">
+    <input id="url" placeholder="https://..." aria-label="رابط الفيديو" autocomplete="off">
+    <button id="paste">لصق</button>
+    <button class="main" id="go">هات الفيديو</button>
+  </div>
+</section>
+
+<section class="card hidden" id="result">
+  <div class="info"><div class="thumb" id="rThumb"></div><div><h2 id="rTitle"></h2><div class="mute" id="rMeta"></div></div></div>
+  <div class="tabs"><button id="tabV" class="on">فيديو</button><button id="tabA">صوت</button></div>
+  <div class="chips" id="chips"></div>
+  <div class="row">
+    <button class="main" id="add">ابدأ التحميل</button>
+    <button id="choose">غيّر مكان الحفظ</button>
+    <span class="path" id="dir"></span>
+  </div>
+</section>
+
+<h3>التحميلات</h3>
+<div id="list"></div>
+<div class="card empty" id="empty">لسه مفيش تحميلات. حط رابط فوق وابدأ.</div>
+</main>
+<div class="modal hidden" id="modal" role="dialog" aria-modal="true" aria-labelledby="sTitle">
+  <div class="card">
+    <h2 id="sTitle" style="font-size:18px">الإعدادات</h2>
+    <div class="field"><label>مكان التحميل</label><div class="path" id="sDir"></div><button id="sChoose">تغيير المكان</button></div>
+    <div class="field"><label for="sMode">النوع التلقائي</label><select id="sMode"><option value="video">فيديو</option><option value="audio">صوت</option></select></div>
+    <div class="field"><label for="sHeight">جودة الفيديو التلقائية</label><select id="sHeight">
+      <option value="0">أعلى جودة متاحة</option><option value="2160">2160p (4K)</option><option value="1440">1440p (2K)</option><option value="1080">1080p</option><option value="720">720p</option><option value="480">480p</option><option value="360">360p</option></select></div>
+    <div class="field"><label for="sAudio">جودة الصوت التلقائية</label><select id="sAudio"><option value="0">MP3 320</option><option value="1">MP3 192</option><option value="2">MP3 128</option><option value="3">M4A</option></select></div>
+    <p class="mute" style="margin-bottom:12px">لو الجودة دي مش موجودة في الفيديو، بيتختار أقرب جودة أقل منها.</p>
+    <div class="row"><button class="main" id="sSave">حفظ</button><button id="sClose">إلغاء</button></div>
+  </div>
+</div>
+<div id="toast" role="status"></div>
+
+<script>
+const token=new URLSearchParams(location.search).get('t');
+const $=id=>document.getElementById(id);
+async function api(name,body={}){
+  const r=await fetch('/api/'+name,{method:'POST',headers:{'X-FVDM':token,'Content-Type':'application/json'},body:JSON.stringify(body)});
+  const j=await r.json();
+  if(!r.ok) throw new Error(j.error||'خطأ');
+  return j;
+}
+let tt;
+function toast(msg,bad){const t=$('toast');t.textContent=msg;t.className='show'+(bad?' bad':'');clearTimeout(tt);tt=setTimeout(()=>t.className='',3500)}
+const act=async(n,b)=>{try{const r=await api(n,b);await refresh();return r}catch(e){toast(e.message,true)}};
+const size=b=>!b?'':b>=1e9?(b/1073741824).toFixed(2)+' GB':(b/1048576).toFixed(1)+' MB';
+const time=s=>{s=Math.round(s);const h=s/3600|0,m=s%3600/60|0,x=String(s%60).padStart(2,'0');return h?`${h}:${String(m).padStart(2,'0')}:${x}`:`${m}:${x}`};
+const bg=(el,u)=>{el.style.backgroundImage=/^https?:/.test(u||'')?`url("${u.replace(/["\\\n]/g,encodeURIComponent)}")`:''};
+
+let video=null,mode='video',sel=0,prefs={defMode:'video',defHeight:0,defAudio:0};
+function defSel(m){
+  if(m==='audio') return prefs.defAudio;
+  if(!prefs.defHeight) return 0;
+  const i=video.qualities.findIndex(q=>q.height<=prefs.defHeight); // sorted high to low
+  return i<0?Math.max(video.qualities.length-1,0):i;
+}
+const openSettings=()=>{$('sMode').value=prefs.defMode||'video';$('sHeight').value=prefs.defHeight;$('sAudio').value=prefs.defAudio;$('modal').classList.remove('hidden')};
+const closeSettings=()=>$('modal').classList.add('hidden');
+$('settingsBtn').onclick=openSettings;$('sClose').onclick=closeSettings;
+$('modal').onclick=e=>{if(e.target===$('modal'))closeSettings()};
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSettings()});
+$('sChoose').onclick=()=>act('choosedir');
+$('sSave').onclick=async()=>{const r=await act('settings',{defMode:$('sMode').value,defHeight:+$('sHeight').value,defAudio:+$('sAudio').value});if(r){closeSettings();toast('اتحفظت الإعدادات')}};
+const audioOpts=[{f:'mp3',br:320,n:'MP3 320',d:'أعلى جودة'},{f:'mp3',br:192,n:'MP3 192',d:'متوسطة'},{f:'mp3',br:128,n:'MP3 128',d:'حجم صغير'},{f:'m4a',br:320,n:'M4A',d:'الصوت الأصلي'}];
+function chips(){
+  const box=$('chips');box.innerHTML='';
+  let opts=mode==='video'
+    ?video.qualities.map(q=>({n:q.height+'p',d:[q.height>=2160?'4K':q.height>=1440?'2K':q.height>=1080?'Full HD':q.height>=720?'HD':'عادية',q.size?'~'+size(q.size):''].filter(Boolean).join(' · ')}))
+    :audioOpts;
+  if(!opts.length) opts=[{n:'Best',d:'أفضل جودة متاحة'}];
+  sel=Math.min(sel,opts.length-1);
+  opts.forEach((o,i)=>{
+    const b=document.createElement('button');b.className='chip'+(i===sel?' on':'');b.style.animationDelay=i*35+'ms';
+    const s=document.createElement('b');s.textContent=o.n;const d=document.createElement('span');d.textContent=o.d;b.append(s,d);
+    b.onclick=()=>{sel=i;[...box.children].forEach((c,j)=>c.classList.toggle('on',j===i))};
+    box.append(b);
+  });
+}
+function setMode(m){mode=m;sel=defSel(m);$('tabV').classList.toggle('on',m==='video');$('tabA').classList.toggle('on',m==='audio');chips()}
+$('tabV').onclick=()=>setMode('video');$('tabA').onclick=()=>setMode('audio');
+
+async function analyze(){
+  const url=$('url').value.trim();if(!url) return toast('حط الرابط الأول',true);
+  const b=$('go');b.disabled=true;b.innerHTML='<span class="spinner"></span>';$('result').classList.add('hidden');
+  try{
+    video=await api('analyze',{url});
+    $('rTitle').textContent=video.title||url;
+    $('rMeta').textContent=[video.uploader,video.duration?time(video.duration):''].filter(Boolean).join(' · ');
+    bg($('rThumb'),video.thumb);setMode(prefs.defMode||'video');$('result').classList.remove('hidden');
+  }catch(e){toast(e.message,true)}
+  b.disabled=false;b.textContent='هات الفيديو';
+}
+$('go').onclick=analyze;
+$('url').onkeydown=e=>{if(e.key==='Enter'&&!$('go').disabled) analyze()};
+$('paste').onclick=async()=>{try{$('url').value=(await navigator.clipboard.readText()).trim();$('url').focus()}catch{$('url').focus();toast('دوس Ctrl+V',true)}};
+$('add').onclick=async()=>{
+  const a=audioOpts[sel];
+  const r=await act('add',{url:video.url,title:video.title,thumb:video.thumb,mode,
+    height:mode==='video'&&video.qualities[sel]?video.qualities[sel].height:0,aformat:a?.f,abr:a?.br});
+  if(r){toast('اتضاف للتحميل');$('result').classList.add('hidden');$('url').value=''}
+};
+$('choose').onclick=()=>act('choosedir');
+$('openDir').onclick=()=>act('folder');
+$('update').onclick=async e=>{const b=e.target;b.disabled=true;toast('بنشوف لو فيه تحديث...');const r=await act('update');if(r)toast(r.msg);b.disabled=false};
+$('updBtn').onclick=()=>act('selfupdate');
+$('setupBtn').onclick=()=>act('setup');
+
+const cards=new Map();
+const labels={queued:'في الانتظار',paused:'متوقف مؤقتاً',done:'خلص التحميل ✓',processing:''};
+function card(t){
+  const el=document.createElement('article');
+  el.innerHTML='<div class="thumb"></div><div class="body"><div class="title"></div><span class="tag"></span><div class="track"><div class="fill"></div></div><div class="status"><span></span><span dir="ltr"></span></div></div><div class="acts"><button></button><button></button></div>';
+  bg(el.querySelector('.thumb'),t.thumb);
+  return el;
+}
+function update(el,t){
+  el.className='card task '+t.status;
+  const q=s=>el.querySelector(s);
+  q('.title').textContent=t.title||t.url;q('.title').title=t.title||t.url;
+  q('.tag').textContent=t.mode==='audio'?(t.aformat==='m4a'?'صوت · M4A':`صوت · MP3 ${t.abr}k`):`فيديو · ${t.height?t.height+'p':'أفضل جودة'}`;
+  q('.fill').style.width=t.percent+'%';
+  const [left,right]=el.querySelectorAll('.status span');
+  left.textContent=t.status==='error'?t.error:t.status==='downloading'||t.status==='processing'?t.stage:labels[t.status];
+  right.textContent=t.status==='downloading'&&t.total?[t.percent.toFixed(1)+'%',`${size(t.done)||'0 MB'} / ${size(t.total)}`,t.speed?size(t.speed)+'/s':'',t.eta?time(t.eta):''].filter(Boolean).join('  •  '):t.status==='paused'&&t.percent?t.percent.toFixed(1)+'%':t.status==='done'?size(t.total):'';
+  const [a,b]=el.querySelectorAll('.acts button');
+  const set=(btn,txt,fn)=>{btn.textContent=txt;btn.onclick=fn;btn.classList.toggle('hidden',!txt)};
+  const id=t.id;
+  if(t.status==='done') set(a,'فتح المكان',()=>act('folder',{id}));
+  else if(t.status==='paused') set(a,'▶ استكمال',()=>act('resume',{id}));
+  else if(t.status==='error') set(a,'↻ حاول تاني',()=>act('resume',{id}));
+  else set(a,'❚❚ إيقاف',()=>act('pause',{id}));
+  set(b,t.status==='done'?'شيل من القائمة':'✕ إلغاء',()=>act('remove',{id}));
+  const th=q('.thumb');
+  if(t.status==='done'&&!th.firstChild) th.innerHTML='<div class="check">✓</div>';
+}
+function render(s){
+  $('dir').textContent=s.dir;
+  $('sDir').textContent=s.dir;
+  prefs=s.settings;
+  $('ver').textContent='v'+s.version;
+  const u=s.update;
+  $('upd').classList.toggle('hidden',!u.version);
+  $('updTrack').classList.toggle('hidden',!u.running);
+  $('updFill').style.width=u.percent+'%';
+  $('updBtn').disabled=u.running;
+  $('updMsg').textContent=u.error||(u.running?`بننزّل التحديث... ${u.percent.toFixed(0)}%`:`فيه إصدار جديد ${u.version}. البرنامج هيتقفل ويفتح تاني، والتحميلات الشغالة هتقف مؤقتاً.`);
+  $('setup').classList.toggle('hidden',s.ready&&!s.setup.running);
+  $('setupTrack').classList.toggle('hidden',!s.setup.running);
+  $('setupFill').style.width=s.setup.percent+'%';
+  $('setupBtn').disabled=s.setup.running;
+  $('setupMsg').textContent=s.setup.error||(s.setup.running?`بننزّل ${s.setup.step}... ${s.setup.percent.toFixed(0)}%`:'مرة واحدة بس (حوالي 280 ميجا) وبتتحفظ على جهازك.');
+  const ids=new Set(s.tasks.map(t=>t.id));
+  for(const [id,el] of cards) if(!ids.has(id)){el.remove();cards.delete(id)}
+  const list=$('list');
+  s.tasks.forEach((t,i)=>{
+    let el=cards.get(t.id);
+    if(!el){el=card(t);cards.set(t.id,el)}
+    if(list.children[i]!==el) list.insertBefore(el,list.children[i]||null);
+    update(el,t);
+  });
+  $('empty').classList.toggle('hidden',s.tasks.length>0);
+}
+async function refresh(){try{render(await api('state'))}catch{}}
+(async function loop(){await refresh();setTimeout(loop,500)})();
+</script>
+</body>
+</html>

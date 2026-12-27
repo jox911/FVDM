@@ -1,0 +1,23 @@
+name: release
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: Publish FVDM.exe when the version in update.go is new
+        run: |
+          v="v$(sed -n 's/^const version = "\(.*\)"/\1/p' update.go)"
+          if gh release view "$v" >/dev/null 2>&1; then echo "$v already released"; exit 0; fi
+          GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -ldflags "-s -w -H windowsgui" -o FVDM.exe .
+          gh release create "$v" FVDM.exe --target "$GITHUB_SHA" --title "FVDM $v" --generate-notes
